@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ABEK.exe</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    overflow:hidden;
+    background:#050509;
+    color:white;
+    font-family:Arial, sans-serif;
+}
+
+#app{
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+        radial-gradient(circle at center,
+        #25143d 0%,
+        #080811 45%,
+        #020204 100%);
+}
+
+/* PARTICLES */
+
+.particle{
+    position:absolute;
+    width:3px;
+    height:3px;
+    background:#fff;
+    border-radius:50%;
+    opacity:.5;
+    animation:float linear infinite;
+}
+
+@keyframes float{
+    from{
+        transform:translateY(110vh);
+        opacity:0;
+    }
+    20%{opacity:.6;}
+    80%{opacity:.6;}
+    to{
+        transform:translateY(-10vh);
+        opacity:0;
+    }
+}
+
+/* SCREENS */
+
+.screen{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:25px;
+    opacity:0;
+    pointer-events:none;
+    transition:1s ease;
+}
+
+.screen.active{
+    opacity:1;
+    pointer-events:auto;
+}
+
+/* TEXT */
+
+.small{
+    font-size:11px;
+    letter-spacing:5px;
+    color:#aaa;
+    margin-bottom:20px;
+}
+
+h1{
+    font-size:clamp(45px,10vw,100px);
+    letter-spacing:5px;
+}
+
+.subtitle{
+    margin-top:15px;
+    color:#aaa;
+    font-size:15px;
+}
+
+/* BUTTON */
+
+button{
+    margin-top:35px;
+    padding:15px 30px;
+    border-radius:50px;
+    border:1px solid rgba(255,255,255,.2);
+    background:rgba(255,255,255,.07);
+    color:white;
+    cursor:pointer;
+    font-size:14px;
+    transition:.3s;
+}
+
+button:hover{
+    transform:scale(1.08);
+    background:rgba(170,100,255,.25);
+    box-shadow:0 0 35px rgba(170,100,255,.3);
+}
+
+/* LOADING */
+
+.loader{
+    width:min(500px,80vw);
+    height:8px;
+    border-radius:20px;
+    background:#181820;
+    overflow:hidden;
+    margin-top:35px;
+}
+
+.loading-bar{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,#8d52ff,#e3b7ff);
+    transition:3s;
+}
+
+.loading-text{
+    margin-top:15px;
+    color:#999;
+    font-size:12px;
+}
+
+/* WARNING */
+
+.warning{
+    color:#ff4f6d;
+    font-size:clamp(35px,8vw,75px);
+    animation:pulse .7s infinite alternate;
+}
+
+@keyframes pulse{
+    from{
+        transform:scale(1);
+        text-shadow:0 0 10px #ff1744;
+    }
+    to{
+        transform:scale(1.04);
+        text-shadow:0 0 40px #ff1744;
+    }
+}
+
+.scan-box{
+    margin-top:30px;
+    width:min(500px,85vw);
+    padding:25px;
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:20px;
+    background:rgba(255,255,255,.04);
+    text-align:left;
+    line-height:2;
+    color:#ccc;
+}
+
+/* DIAGNOSIS */
+
+.card{
+    width:min(600px,90vw);
+    padding:35px;
+    border-radius:25px;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.12);
+    box-shadow:0 30px 100px rgba(0,0,0,.5);
+}
+
+.card h2{
+    font-size:32px;
+    margin-bottom:25px;
+}
+
+.check{
+    text-align:left;
+    padding:8px 0;
+    color:#ccc;
+}
+
+.green{
+    color:#7dffb2;
+}
+
+.red{
+    color:#ff7189;
+}
+
+/* ANGRY SCREEN */
+
+.angry-title{
+    font-size:clamp(35px,8vw,70px);
+    color:#ff5573;
+}
+
+.buttons{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+    justify-content:center;
+}
+
+#angryBtn{
+    position:relative;
+}
+
+/* FINAL */
+
+#final{
+    background:
+        radial-gradient(circle at center,
+        rgba(170,110,255,.22),
+        transparent 35%),
+        #030308;
+}
+
+.heart{
+    font-size:70px;
+    animation:heartBeat 1s infinite;
+}
+
+@keyframes heartBeat{
+    0%,100%{
+        transform:scale(1);
+    }
+    50%{
+        transform:scale(1.18);
+    }
+}
+
+.final-title{
+    font-size:clamp(40px,9vw,85px);
+    margin-top:20px;
+    background:linear-gradient(90deg,#fff,#d3b1ff,#fff);
+    background-size:200%;
+    -webkit-background-clip:text;
+    color:transparent;
+    animation:shine 3s infinite linear;
+}
+
+@keyframes shine{
+    to{
+        background-position:200%;
+    }
+}
+
+.message{
+    max-width:650px;
+    margin-top:25px;
+    font-size:19px;
+    line-height:1.8;
+    color:#ddd;
+}
+
+.signature{
+    margin-top:30px;
+    font-size:14px;
+    letter-spacing:3px;
+    color:#bfa3ff;
+}
+
+/* CONFETTI */
+
+.confetti{
+    position:absolute;
+    width:8px;
+    height:14px;
+    top:-20px;
+    animation:confettiFall linear forwards;
+}
+
+@keyframes confettiFall{
+    to{
+        transform:translateY(110vh) rotate(720deg);
+    }
+}
+
+/* GLITCH */
+
+.glitch{
+    animation:glitch .15s infinite;
+}
+
+@keyframes glitch{
+    0%{transform:translate(0);}
+    25%{transform:translate(3px,-2px);}
+    50%{transform:translate(-3px,2px);}
+    75%{transform:translate(2px,1px);}
+    100%{transform:translate(0);}
+}
+
+@media(max-width:600px){
+
+    .scan-box{
+        font-size:13px;
+    }
+
+    .message{
+        font-size:17px;
+    }
+
+}
+</style>
+</head>
+
+<body>
+
+<div id="app">
+
+<!-- PARTICLES -->
+
+<script>
+for(let i=0;i<100;i++){
+
+    let p=document.createElement("div");
+
+    p.className="particle";
+
+    p.style.left=Math.random()*100+"%";
+
+    p.style.animationDuration=
+        (5+Math.random()*10)+"s";
+
+    p.style.animationDelay=
+        Math.random()*8+"s";
+
+    document.getElementById("app")
+        .appendChild(p);
+}
+</script>
+
+
+<!-- SCREEN 1 -->
+
+<section class="screen active" id="screen1">
+
+    <div class="small">
+        SYSTEM INITIALIZATION
+    </div>
+
+    <h1>ABEK<span style="color:#b47cff">.exe</span></h1>
+
+    <div class="subtitle">
+        A completely unnecessary program.
+    </div>
+
+    <button onclick="startSystem()">
+        RUN ABEK.exe
+    </button>
+
+</section>
+
+
+<!-- SCREEN 2 -->
+
+<section class="screen" id="screen2">
+
+    <div class="small">
+        PLEASE WAIT
+    </div>
+
+    <h1>Scanning...</h1>
+
+    <div class="loader">
+        <div class="loading-bar" id="bar"></div>
+    </div>
+
+    <div class="loading-text" id="loadingText">
+        Initializing nonsense...
+    </div>
+
+</section>
+
+
+<!-- SCREEN 3 -->
+
+<section class="screen" id="screen3">
+
+    <div class="small">
+        SYSTEM ALERT
+    </div>
+
+    <div class="warning glitch">
+        ⚠ ANGER DETECTED ⚠
+    </div>
+
+    <div class="scan-box">
+
+        <div>👤 Subject: <b>ABEK</b></div>
+
+        <div>😡 Anger Level:
+            <span class="red">97%</span>
+        </div>
+
+        <div>🙂 Smile Level:
+            <span class="red">0.02%</span>
+        </div>
+
+        <div>🧠 Common Sense:
+            <span class="green">Searching...</span>
+        </div>
+
+        <div>❤️ Friendship Status:
+            <span class="green">Still Active</span>
+        </div>
+
+    </div>
+
+    <button onclick="diagnosis()">
+        Diagnose this problem
+    </button>
+
+</section>
+
+
+<!-- SCREEN 4 -->
+
+<section class="screen" id="screen4">
+
+    <div class="small">
+        ARTIFICIAL INTELLIGENCE DIAGNOSIS
+    </div>
+
+    <div class="card">
+
+        <h2>ABEK's Diagnosis 😂</h2>
+
+        <div class="check">
+            ❌ Patience — critically low
+        </div>
+
+        <div class="check">
+            ❌ Smile — missing
+        </div>
+
+        <div class="check">
+            ⚠ Attitude — suspicious
+        </div>
+
+        <div class="check">
+            ✅ Friendship — surprisingly strong
+        </div>
+
+        <div class="check">
+            ❤️ Best-friend status — confirmed
+        </div>
+
+    </div>
+
+    <button onclick="treatment()">
+        Start emergency treatment
+    </button>
+
+</section>
+
+
+<!-- SCREEN 5 -->
+
+<section class="screen" id="screen5">
+
+    <div class="small">
+        EMERGENCY TREATMENT
+    </div>
+
+    <div class="angry-title">
+        ABEK, ARE YOU STILL ANGRY? 😭
+    </div>
+
+    <div class="subtitle">
+        Choose carefully.
+    </div>
+
+    <div class="buttons">
+
+        <button id="angryBtn">
+            😡 YES, STILL ANGRY
+        </button>
+
+        <button onclick="laugh()">
+            😂 FINE, MAKE ME LAUGH
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- FINAL -->
+
+<section class="screen" id="final">
+
+    <div class="heart">
+        🫶
+    </div>
+
+    <div class="small">
+        SYSTEM MESSAGE
+    </div>
+
+    <div class="final-title">
+        My Best Friend.
+    </div>
+
+    <div class="message">
+
+        Okay okay... enough nonsense. 😂
+
+        <br><br>
+
+        We may fight.<br>
+
+        We may annoy each other.<br>
+
+        Sometimes I may seriously want to
+        throw my phone at you. 😭😂
+
+        <br><br>
+
+        But somehow, after all the nonsense...
+
+        <br>
+
+        <b>you're still one of my favourite people.</b>
+
+        <br><br>
+
+        So Abek...
+
+        <br>
+
+        <b>stop being angry now. 😭😂</b>
+
+        <br><br>
+
+        Your best friend is officially
+        ordering you to smile.
+
+        <br><br>
+
+        Stay the same crazy person. ❤️
+
+    </div>
+
+    <div class="signature">
+        — YOUR BEST FRIEND 🫶
+    </div>
+
+</section>
+
+</div>
+
+
+<script>
+
+/* SCREEN CONTROL */
+
+function showScreen(id){
+
+    document.querySelectorAll(".screen")
+        .forEach(s => s.classList.remove("active"));
+
+    document.getElementById(id)
+        .classList.add("active");
+
+}
+
+
+/* START */
+
+function startSystem(){
+
+    showScreen("screen2");
+
+    setTimeout(()=>{
+
+        document.getElementById("bar")
+            .style.width="100%";
+
+    },200);
+
+    const texts=[
+        "Initializing nonsense...",
+        "Scanning personality...",
+        "Checking patience...",
+        "Searching for smile...",
+        "Detecting attitude...",
+        "Analyzing friendship...",
+        "ERROR: Too much Abek detected 😂"
+    ];
+
+    let i=0;
+
+    let interval=setInterval(()=>{
+
+        document.getElementById("loadingText")
+            .innerText=texts[i];
+
+        i++;
+
+        if(i>=texts.length){
+
+            clearInterval(interval);
+
+            setTimeout(()=>{
+                showScreen("screen3");
+            },800);
+
+        }
+
+    },450);
+
+}
+
+
+/* DIAGNOSIS */
+
+function diagnosis(){
+
+    showScreen("screen4");
+
+}
+
+
+/* TREATMENT */
+
+function treatment(){
+
+    showScreen("screen5");
+
+}
+
+
+/* RUNNING BUTTON 😂 */
+
+const angryBtn =
+    document.getElementById("angryBtn");
+
+angryBtn.addEventListener("mouseover",moveButton);
+
+angryBtn.addEventListener("touchstart",moveButton);
+
+
+function moveButton(){
+
+    const maxX =
+        window.innerWidth - angryBtn.offsetWidth - 30;
+
+    const maxY =
+        window.innerHeight - angryBtn.offsetHeight - 30;
+
+    angryBtn.style.position="fixed";
+
+    angryBtn.style.left =
+        Math.random()*maxX+"px";
+
+    angryBtn.style.top =
+        Math.random()*maxY+"px";
+
+}
+
+
+/* LAUGH */
+
+function laugh(){
+
+    showScreen("final");
+
+    createConfetti();
+
+}
+
+
+/* CONFETTI */
+
+function createConfetti(){
+
+    for(let i=0;i<100;i++){
+
+        const c =
+            document.createElement("div");
+
+        c.className="confetti";
+
+        c.style.left =
+            Math.random()*100+"%";
+
+        c.style.animationDuration =
+            (2+Math.random()*4)+"s";
+
+        c.style.animationDelay =
+            Math.random()*2+"s";
+
+        c.style.background =
+            `hsl(${Math.random()*360},80%,70%)`;
+
+        document.body.appendChild(c);
+
+        setTimeout(()=>{
+            c.remove();
+        },7000);
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
